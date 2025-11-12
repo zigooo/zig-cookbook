@@ -2,8 +2,6 @@ name: CI
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '10 20 * * *'
   pull_request:
     paths:
       - "**.zig"
@@ -15,6 +13,10 @@ on:
       - "**.zig"
       - ".github/**"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   examples:
     timeout-minutes: 10
@@ -23,29 +25,28 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        zig: [0.12.0, master]
     steps:
       - uses: actions/checkout@v4
-      - uses: goto-bus-stop/setup-zig@v2
-        with:
-          version: ${{ matrix.zig }}
+      - uses: mlugg/setup-zig@v2
       - name: Start services
-        uses: ikalnytskyi/action-setup-postgres@v6
+        uses: ikalnytskyi/action-setup-postgres@v7
         with:
           username: postgres
           password: postgres
           database: postgres
           port: 5432
       - name: mysql for ubuntu
-        uses: mirromutth/mysql-action@v1.1
         if: matrix.os == 'ubuntu-latest'
-        with:
-          character set server: 'utf8'
-          collation server: 'utf8_general_ci'
-          mysql version: '8.3'
-          mysql database: 'public'
-          mysql root password: 'password'
-          mysql user: 'developer'
+        run: |
+          # https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md#mysql
+          sudo systemctl start mysql.service
+          echo "Waiting for MySQL to start..."
+          while ! mysqladmin ping -h 127.0.0.1 -P 3306 -uroot -proot --silent --wait=5; do
+            echo "Waiting for MySQL to be ready..."
+            sleep 2
+          done
+          echo "MySQL is ready!"
+          mysql -uroot -proot -e "create database public; show databases;"
       - name: Install deps
         run: |
           make install-deps
@@ -60,6 +61,7 @@ jobs:
           pkg-config --libs --cflags libpq mysqlclient
           zig fmt --check src/
           if [ `uname -s` = "Linux" ]; then
+            sudo systemctl start mysql.service
             zig build
             zig build run-all --summary all
           else

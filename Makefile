@@ -6,11 +6,11 @@ endif
 
 .PHONY: serve
 serve:
-	mdbook serve
+	zine --port 1313
 
 .PHONY: lint
 lint:
-	npx prettier@2.7.1 --write book-src
+	npx prettier@2.7.1 --write src
 
 .PHONY: run
 run:
@@ -20,7 +20,7 @@ run:
 install-deps:
 ifeq ($(uname_S), Darwin)
 	# sqlite3 is preinstalled on macOS
-	brew install pkg-config libpq mysql-client
+	brew install pkgconf libpq mysql-client
 endif
 ifeq ($(uname_S), Linux)
 	sudo apt install -y pkg-config libsqlite3-dev libpq-dev libmysqlclient-dev
@@ -30,3 +30,10 @@ endif
 .PHONY: clean
 clean:
 	rm -rf zig-out zig-cache
+
+EXCLUDE = --exclude "*webp" --exclude "*svg" --exclude "*gif"
+
+.PHONY: webp
+webp:
+	fd -t f $(EXCLUDE) --full-path './assets/images' --exec convert {} {.}.webp \;
+	fd -t f $(EXCLUDE) --full-path './assets/images' --exec rm {} \;

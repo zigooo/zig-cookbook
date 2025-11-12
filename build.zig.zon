@@ -1,6 +1,8 @@
 .{
-    .name = "zig-cookbook",
+    .name = .zig_cookbook,
+    .fingerprint = 0xde9a8a438b394bd0,
     .version = "0.1.0",
+    .minimum_zig_version = "0.15.2",
     .paths = .{
         "src",
         "lib",
@@ -9,8 +11,8 @@
     },
     .dependencies = .{
         .zigcli = .{
-            .url = "https://github.com/jiacai2050/zigcli/archive/5ba05ca.tar.gz",
-            .hash = "122060c2e36f883334513be283039d35251ddeea12683426595d21b049edd0433429",
+            .url = "https://github.com/jiacai2050/zigcli/archive/refs/tags/v0.3.0.tar.gz",
+            .hash = "zigcli-0.3.0-ORC7jPyeAgDTOZWL3mxwG3zAklOApYehg9-7v-Ri3u31",
         },
     },
 }
